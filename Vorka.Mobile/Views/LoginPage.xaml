@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             x:Class="Vorka.Mobile.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="32" Spacing="16" VerticalOptions="Center">
+
+            <!-- Logo / Title -->
+            <Label Text="Vorka"
+                   FontSize="42"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{StaticResource VorkaPrimary}"/>
+
+            <Label Text="Управление задачами и командами"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"/>
+
+            <BoxView HeightRequest="1"
+                     Color="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                     Margin="0,8"/>
+
+            <!-- Connection Mode Picker -->
+            <Label Text="Режим подключения"
+                   FontSize="13"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray400}}"/>
+            <Picker SelectedIndex="{Binding SelectedConnectionMode}"
+                    TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}">
+                <Picker.ItemsSource>
+                    <x:Array Type="{x:Type x:String}">
+                        <x:String>Онлайн (сервер)</x:String>
+                        <x:String>P2P (Wi-Fi)</x:String>
+                        <x:String>Локальный</x:String>
+                    </x:Array>
+                </Picker.ItemsSource>
+            </Picker>
+
+            <!-- Server URL (visible only for Online) -->
+            <Entry Placeholder="URL сервера (например: http://192.168.1.100:5000)"
+                   Text="{Binding ServerUrl}"
+                   Keyboard="Url"
+                   IsVisible="{Binding SelectedConnectionMode, Converter={StaticResource IntToBoolConverter}}"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray800}}"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                   PlaceholderColor="{StaticResource Gray400}"/>
+
+            <!-- Registration Fields -->
+            <Entry Placeholder="ФИО"
+                   Text="{Binding FullName}"
+                   IsVisible="{Binding IsRegistering}"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray800}}"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                   PlaceholderColor="{StaticResource Gray400}"/>
+
+            <Entry Placeholder="Название компании (если создаёте новую)"
+                   Text="{Binding CompanyName}"
+                   IsVisible="{Binding IsRegistering}"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray800}}"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                   PlaceholderColor="{StaticResource Gray400}"/>
+
+            <!-- Login Fields -->
+            <Entry Placeholder="Email"
+                   Text="{Binding Email}"
+                   Keyboard="Email"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray800}}"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                   PlaceholderColor="{StaticResource Gray400}"/>
+
+            <Entry Placeholder="Пароль"
+                   Text="{Binding Password}"
+                   IsPassword="True"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray800}}"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                   PlaceholderColor="{StaticResource Gray400}"/>
+
+            <!-- Error Message -->
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="{StaticResource VorkaDanger}"
+                   FontSize="13"
+                   IsVisible="{Binding HasError}"
+                   HorizontalTextAlignment="Center"/>
+
+            <!-- Login Button -->
+            <Button Text="Войти"
+                    Command="{Binding LoginCommand}"
+                    IsVisible="{Binding IsRegistering, Converter={StaticResource InvertBoolConverter}}"
+                    BackgroundColor="{StaticResource VorkaPrimary}"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="50"
+                    CornerRadius="12"/>
+
+            <!-- Register Button -->
+            <Button Text="Зарегистрироваться"
+                    Command="{Binding RegisterCommand}"
+                    IsVisible="{Binding IsRegistering}"
+                    BackgroundColor="{StaticResource VorkaPrimary}"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    HeightRequest="50"
+                    CornerRadius="12"/>
+
+            <!-- Toggle Mode -->
+            <Label HorizontalTextAlignment="Center" FontSize="13">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="{Binding IsRegistering, Converter={StaticResource BoolToToggleTextConverter}}"
+                              TextColor="{StaticResource VorkaPrimary}"/>
+                    </FormattedString>
+                </Label.FormattedText>
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleModeCommand}"/>
+                </Label.GestureRecognizers>
+            </Label>
+
+            <!-- Offline hint -->
+            <Label Text="Тестовый вход: test@vorka.local / vorka2026"
+                   FontSize="11"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray400}, Dark={StaticResource Gray500}}"/>
+
+            <!-- Loading -->
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource VorkaPrimary}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

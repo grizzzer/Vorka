@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             xmlns:models="clr-namespace:Vorka.Mobile.Models"
+             x:Class="Vorka.Mobile.Views.CompanyPage"
+             x:DataType="vm:CompanyViewModel"
+             Title="Моя компания"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- === HAS COMPANY === -->
+            <VerticalStackLayout Spacing="16" IsVisible="{Binding HasCompany}">
+
+                <!-- Company Info -->
+                <Border Padding="20" StrokeShape="RoundRectangle 16"
+                        Stroke="{StaticResource VorkaPrimary}" StrokeThickness="2"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="{Binding CompanyName}" FontSize="24" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        <Label Text="{Binding MemberCount, StringFormat='Участников: {0}'}" FontSize="14"
+                               HorizontalTextAlignment="Center" TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Management Buttons -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding IsFounder}">
+                    <Button Text="Команды и отделы" Command="{Binding OpenTeamsCommand}"
+                            BackgroundColor="{StaticResource VorkaSecondary}" TextColor="White"
+                            CornerRadius="10" HeightRequest="40" FontSize="13"/>
+                    <Button Grid.Column="1" Text="Система поощрений" Command="{Binding OpenRewardsCommand}"
+                            BackgroundColor="{StaticResource VorkaAccent}" TextColor="White"
+                            CornerRadius="10" HeightRequest="40" FontSize="13"/>
+                </Grid>
+
+                <!-- Pending Requests (for Director/Owner) -->
+                <VerticalStackLayout Spacing="8" IsVisible="{Binding IsFounder}">
+                    <Label Text="Заявки на вступление" FontSize="17" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <CollectionView ItemsSource="{Binding PendingRequests}">
+                        <CollectionView.EmptyView>
+                            <Label Text="Нет новых заявок" Padding="8" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:LocalJoinRequest">
+                                <Border Margin="0,4" Padding="12" StrokeShape="RoundRectangle 12"
+                                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                                        <Label Text="{Binding ApplicantName}" FontSize="15" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                        <Label Grid.Row="1" Text="{Binding ApplicantEmail}" FontSize="12"
+                                               TextColor="{StaticResource Gray400}"/>
+                                        <Button Grid.Column="1" Grid.RowSpan="2" Text="Принять"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CompanyViewModel}}, Path=AcceptRequestCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{StaticResource VorkaSuccess}" TextColor="White"
+                                                FontSize="12" CornerRadius="8" HeightRequest="34" Padding="12,0"/>
+                                        <Button Grid.Column="2" Grid.RowSpan="2" Text="Откл."
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CompanyViewModel}}, Path=RejectRequestCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{StaticResource VorkaDanger}" TextColor="White"
+                                                FontSize="12" CornerRadius="8" HeightRequest="34" Padding="12,0"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+
+                <!-- Members List -->
+                <Label Text="Сотрудники" FontSize="17" FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                <CollectionView ItemsSource="{Binding Members}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:LocalUser">
+                            <Border Margin="0,3" Padding="12" StrokeShape="RoundRectangle 12"
+                                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <!-- Initials -->
+                                    <Border WidthRequest="40" HeightRequest="40" StrokeShape="RoundRectangle 20"
+                                            BackgroundColor="{StaticResource VorkaPrimary}" Stroke="Transparent">
+                                        <Label Text="{Binding FullName, Converter={StaticResource NameToInitialsConverter}}"
+                                               TextColor="White" FontSize="14" FontAttributes="Bold"
+                                               HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding FullName}" FontSize="15"
+                                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                        <Label Text="{Binding Email}" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                                    </VerticalStackLayout>
+                                    <!-- Role badge -->
+                                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End" Spacing="2">
+                                        <Border Padding="8,3" StrokeShape="RoundRectangle 8"
+                                                BackgroundColor="{StaticResource VorkaSecondary}" Stroke="Transparent">
+                                            <Label Text="{Binding Role, Converter={StaticResource RoleToStringConverter}}"
+                                                   FontSize="10" TextColor="White" FontAttributes="Bold"/>
+                                        </Border>
+                                        <Label Text="{Binding TeamName}" FontSize="9" TextColor="{StaticResource Gray400}"
+                                               HorizontalTextAlignment="Center"
+                                               IsVisible="{Binding TeamName, Converter={StaticResource StringToBoolConverter}}"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CompanyViewModel}}, Path=ManageMemberCommand}"
+                                        CommandParameter="{Binding .}"/>
+                                </Border.GestureRecognizers>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <!-- === NO COMPANY === -->
+            <VerticalStackLayout Spacing="16" IsVisible="{Binding HasCompany, Converter={StaticResource InvertBoolConverter}}">
+
+                <Label Text="Вы не состоите в компании" FontSize="20" FontAttributes="Bold"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                <!-- Create Company -->
+                <Border Padding="16" StrokeShape="RoundRectangle 16"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Создать компанию" FontSize="16" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        <Entry Text="{Binding NewCompanyName}" Placeholder="Название компании"
+                               BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                               PlaceholderColor="{StaticResource Gray400}"/>
+                        <Button Text="Создать" Command="{Binding CreateCompanyCommand}"
+                                BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                                CornerRadius="10" HeightRequest="42"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Join Company -->
+                <Border Padding="16" StrokeShape="RoundRectangle 16"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Вступить в компанию" FontSize="16" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        <Picker ItemsSource="{Binding AvailableCompanies}"
+                                ItemDisplayBinding="{Binding Name}"
+                                SelectedIndex="{Binding SelectedCompanyIndex}"
+                                TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        <Entry Text="{Binding JoinMessage}" Placeholder="Сообщение (необязательно)"
+                               BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                               PlaceholderColor="{StaticResource Gray400}"/>
+                        <Button Text="Подать заявку" Command="{Binding SubmitJoinRequestCommand}"
+                                BackgroundColor="{StaticResource VorkaSecondary}" TextColor="White"
+                                CornerRadius="10" HeightRequest="42"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- My Requests -->
+                <Label Text="Мои заявки" FontSize="16" FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                       IsVisible="{Binding MyRequests.Count, Converter={StaticResource IntToBoolConverter}}"/>
+                <CollectionView ItemsSource="{Binding MyRequests}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:LocalJoinRequest">
+                            <Border Margin="0,3" Padding="12" StrokeShape="RoundRectangle 12"
+                                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                                <HorizontalStackLayout Spacing="12">
+                                    <Label Text="{Binding CompanyName}" FontSize="15" FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                    <Label Text="{Binding Status}" FontSize="13" VerticalTextAlignment="Center"
+                                           TextColor="{StaticResource VorkaPrimary}"/>
+                                </HorizontalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource VorkaDanger}"
+                   IsVisible="{Binding HasError}" HorizontalTextAlignment="Center"/>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource VorkaPrimary}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

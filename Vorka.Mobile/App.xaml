@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:Vorka.Mobile.Converters"
+             x:Class="Vorka.Mobile.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Global Converters -->
+            <converters:InvertBoolConverter x:Key="InvertBoolConverter"/>
+            <converters:IntToBoolConverter x:Key="IntToBoolConverter"/>
+            <converters:StringToBoolConverter x:Key="StringToBoolConverter"/>
+            <converters:IntToDoubleConverter x:Key="IntToDoubleConverter"/>
+            <converters:BoolToRegLoginConverter x:Key="BoolToRegLoginConverter"/>
+            <converters:BoolToToggleTextConverter x:Key="BoolToToggleTextConverter"/>
+            <converters:BoolToTimerTextConverter x:Key="BoolToTimerTextConverter"/>
+            <converters:BoolToTimerColorConverter x:Key="BoolToTimerColorConverter"/>
+            <converters:NameToInitialsConverter x:Key="NameToInitialsConverter"/>
+            <converters:BoolToCommandConverter x:Key="BoolToCommandConverter"/>
+            <converters:RoleToStringConverter x:Key="RoleToStringConverter"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

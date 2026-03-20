@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             xmlns:models="clr-namespace:Vorka.Mobile.Models"
+             x:Class="Vorka.Mobile.Views.TeamManagementPage"
+             x:DataType="vm:TeamManagementViewModel"
+             Title="Команды и отделы"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <!-- ======== TEAM DETAIL (level 3) ======== -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{StaticResource VorkaPrimary}" StrokeThickness="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}"
+                    IsVisible="{Binding ShowTeamDetail}">
+                <VerticalStackLayout Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding SelectedTeam.Name}" FontSize="18" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                            <Label Text="{Binding SelectedDepartment.Name, StringFormat='Отдел: {0}'}" FontSize="12"
+                                   TextColor="{StaticResource Gray400}"/>
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Назад" Command="{Binding CloseTeamDetailCommand}"
+                                BackgroundColor="{StaticResource Gray400}" TextColor="White"
+                                FontSize="12" CornerRadius="8" HeightRequest="32" Padding="12,0"/>
+                    </Grid>
+
+                    <Label Text="Участники команды" FontSize="14" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <CollectionView ItemsSource="{Binding TeamMembers}">
+                        <CollectionView.EmptyView>
+                            <Label Text="Нет участников" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:LocalUser">
+                                <Border Margin="0,2" Padding="10,6" StrokeShape="RoundRectangle 8"
+                                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout VerticalOptions="Center">
+                                            <Label Text="{Binding FullName}" FontSize="14"
+                                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                            <Label Text="{Binding Role, Converter={StaticResource RoleToStringConverter}}"
+                                                   FontSize="11" TextColor="{StaticResource Gray400}"/>
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="1" Text="Убрать"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TeamManagementViewModel}}, Path=RemoveMemberFromTeamCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{StaticResource VorkaDanger}" TextColor="White"
+                                                FontSize="11" CornerRadius="6" HeightRequest="30" Padding="8,0"
+                                                IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:TeamManagementViewModel}}, Path=CanManage}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- Available employees (not in any team) -->
+                    <Label Text="Свободные сотрудники" FontSize="14" FontAttributes="Bold" Margin="0,8,0,0"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           IsVisible="{Binding CanManage}"/>
+
+                    <CollectionView ItemsSource="{Binding UnassignedMembers}" IsVisible="{Binding CanManage}">
+                        <CollectionView.EmptyView>
+                            <Label Text="Все сотрудники распределены" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:LocalUser">
+                                <Border Margin="0,2" Padding="10,6" StrokeShape="RoundRectangle 8"
+                                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Label Text="{Binding FullName}" FontSize="14" VerticalTextAlignment="Center"
+                                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                        <Button Grid.Column="1" Text="Добавить"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TeamManagementViewModel}}, Path=AddMemberToTeamCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{StaticResource VorkaSuccess}" TextColor="White"
+                                                FontSize="11" CornerRadius="6" HeightRequest="30" Padding="8,0"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ======== DEPARTMENT DETAIL (level 2) ======== -->
+            <VerticalStackLayout Spacing="8"
+                                 IsVisible="{Binding ShowDepartmentDetail}">
+
+                <!-- Hide department detail when team detail is shown -->
+                <VerticalStackLayout Spacing="8"
+                                     IsVisible="{Binding ShowTeamDetail, Converter={StaticResource InvertBoolConverter}}">
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding SelectedDepartment.Name}" FontSize="20" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                            <Label Text="{Binding DepartmentMembersCount, StringFormat='Сотрудников: {0}'}" FontSize="12"
+                                   TextColor="{StaticResource Gray400}"/>
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Назад" Command="{Binding CloseDepartmentDetailCommand}"
+                                BackgroundColor="{StaticResource Gray400}" TextColor="White"
+                                FontSize="12" CornerRadius="8" HeightRequest="32" Padding="12,0"/>
+                    </Grid>
+
+                    <!-- Teams in department -->
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                        <Label Text="Команды в отделе" FontSize="16" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        <Button Grid.Column="1" Text="+ Команда" Command="{Binding ToggleTeamFormCommand}"
+                                BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                                FontSize="12" CornerRadius="8" HeightRequest="34" Padding="12,0"
+                                IsVisible="{Binding CanManage}"/>
+                    </Grid>
+
+                    <!-- New team form -->
+                    <Border Padding="12" StrokeShape="RoundRectangle 12"
+                            Stroke="{StaticResource VorkaPrimary}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}"
+                            IsVisible="{Binding ShowTeamForm}">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Entry Text="{Binding NewTeamName}" Placeholder="Название команды"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                                   PlaceholderColor="{StaticResource Gray400}"/>
+                            <Button Grid.Column="1" Text="Создать" Command="{Binding CreateTeamCommand}"
+                                    BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                                    FontSize="12" CornerRadius="8" HeightRequest="36" Padding="12,0"/>
+                        </Grid>
+                    </Border>
+
+                    <CollectionView ItemsSource="{Binding DepartmentTeams}">
+                        <CollectionView.EmptyView>
+                            <Label Text="Нет команд в отделе" Padding="8" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                        </CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:LocalTeam">
+                                <Border Margin="0,3" Padding="14" StrokeShape="RoundRectangle 12"
+                                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout>
+                                            <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                            <HorizontalStackLayout Spacing="12">
+                                                <Label Text="{Binding MembersCount, StringFormat='{0} чел.'}" FontSize="12"
+                                                       TextColor="{StaticResource Gray400}"/>
+                                                <Label Text="{Binding LeaderName, StringFormat='Лид: {0}'}" FontSize="12"
+                                                       TextColor="{StaticResource VorkaPrimary}"
+                                                       IsVisible="{Binding LeaderName, Converter={StaticResource StringToBoolConverter}}"/>
+                                            </HorizontalStackLayout>
+                                        </VerticalStackLayout>
+                                        <Button Grid.Column="1" Text="Открыть"
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TeamManagementViewModel}}, Path=SelectTeamCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{StaticResource VorkaSecondary}" TextColor="White"
+                                                FontSize="11" CornerRadius="6" HeightRequest="30" Padding="8,0"/>
+                                        <Button Grid.Column="2" Text="Удал."
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TeamManagementViewModel}}, Path=DeleteTeamCommand}"
+                                                CommandParameter="{Binding .}"
+                                                BackgroundColor="{StaticResource VorkaDanger}" TextColor="White"
+                                                FontSize="11" CornerRadius="6" HeightRequest="30" Padding="8,0"
+                                                IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:TeamManagementViewModel}}, Path=CanManage}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- Delete department -->
+                    <Button Text="Удалить отдел" Command="{Binding DeleteDepartmentCommand}"
+                            CommandParameter="{Binding SelectedDepartment}"
+                            BackgroundColor="{StaticResource VorkaDanger}" TextColor="White"
+                            CornerRadius="10" HeightRequest="38" Margin="0,8,0,0"
+                            IsVisible="{Binding CanManage}"/>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <!-- ======== DEPARTMENTS LIST (level 1) ======== -->
+            <VerticalStackLayout Spacing="8"
+                                 IsVisible="{Binding ShowDepartmentDetail, Converter={StaticResource InvertBoolConverter}}">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Отделы" FontSize="20" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Button Grid.Column="1" Text="+ Отдел" Command="{Binding ToggleDeptFormCommand}"
+                            BackgroundColor="{StaticResource VorkaAccent}" TextColor="White"
+                            FontSize="12" CornerRadius="8" HeightRequest="34" Padding="12,0"
+                            IsVisible="{Binding CanManage}"/>
+                </Grid>
+
+                <!-- New department form -->
+                <Border Padding="12" StrokeShape="RoundRectangle 12"
+                        Stroke="{StaticResource VorkaAccent}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}"
+                        IsVisible="{Binding ShowDeptForm}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Entry Text="{Binding NewDepartmentName}" Placeholder="Название отдела"
+                               BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                               PlaceholderColor="{StaticResource Gray400}"/>
+                        <Button Grid.Column="1" Text="Создать" Command="{Binding CreateDepartmentCommand}"
+                                BackgroundColor="{StaticResource VorkaAccent}" TextColor="White"
+                                FontSize="12" CornerRadius="8" HeightRequest="36" Padding="12,0"/>
+                    </Grid>
+                </Border>
+
+                <CollectionView ItemsSource="{Binding Departments}">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="16" Spacing="8" HorizontalOptions="Center">
+                            <Label Text="Нет отделов" FontSize="15" FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                            <Label Text="Создайте отдел, затем добавьте в него команды, а в команды — сотрудников"
+                                   FontSize="12" HorizontalTextAlignment="Center" TextColor="{StaticResource Gray400}"/>
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:LocalDepartment">
+                            <Border Margin="0,3" Padding="14" StrokeShape="RoundRectangle 12"
+                                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout>
+                                        <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                        <Label Text="{Binding ManagerName, StringFormat='Менеджер: {0}'}" FontSize="12"
+                                               TextColor="{StaticResource Gray400}"
+                                               IsVisible="{Binding ManagerName, Converter={StaticResource StringToBoolConverter}}"/>
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="1" Text="Открыть"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TeamManagementViewModel}}, Path=SelectDepartmentCommand}"
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{StaticResource VorkaSecondary}" TextColor="White"
+                                            FontSize="12" CornerRadius="8" HeightRequest="34" Padding="12,0"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <!-- Hierarchy explanation -->
+                <Border Padding="12" StrokeShape="RoundRectangle 10"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                        Stroke="Transparent" Margin="0,8,0,0">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Структура:" FontSize="13" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        <Label Text="Отдел → Команды → Сотрудники" FontSize="12" TextColor="{StaticResource VorkaPrimary}"/>
+                        <Label Text="Сотрудники добавляются в команды. Отдел назначается автоматически."
+                               FontSize="11" TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource VorkaDanger}"
+                   IsVisible="{Binding HasError}" HorizontalTextAlignment="Center"/>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource VorkaPrimary}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

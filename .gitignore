@@ -1,0 +1,43 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.vs/
+.vscode/
+*.DotSettings.user
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+bld/
+
+## NuGet
+**/packages/*
+*.nupkg
+**/[Pp]ackages/
+
+## OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+## IDE
+.idea/
+*.sln.docstates
+
+## MAUI
+*.ipa
+*.apk
+*.xapk
+
+## Secrets
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json
+.env

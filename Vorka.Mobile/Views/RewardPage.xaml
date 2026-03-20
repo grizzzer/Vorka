@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             xmlns:models="clr-namespace:Vorka.Mobile.Models"
+             x:Class="Vorka.Mobile.Views.RewardPage"
+             x:DataType="vm:RewardViewModel"
+             Title="{Binding ScopeTitle}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <!-- Action Buttons -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding CanManage}">
+                <Button Text="+ Награда" Command="{Binding ToggleCreateFormCommand}"
+                        BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                        CornerRadius="10" HeightRequest="40" FontSize="13"/>
+                <Button Grid.Column="1" Text="Выдать награду" Command="{Binding ToggleGrantFormCommand}"
+                        BackgroundColor="{StaticResource VorkaSuccess}" TextColor="White"
+                        CornerRadius="10" HeightRequest="40" FontSize="13"/>
+            </Grid>
+
+            <!-- Create Reward Form -->
+            <Border Padding="16" StrokeShape="RoundRectangle 12"
+                    Stroke="{StaticResource VorkaPrimary}" StrokeThickness="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}"
+                    IsVisible="{Binding ShowCreateForm}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Создание награды" FontSize="16" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Entry Text="{Binding NewRewardName}" Placeholder="Название награды"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+                    <Entry Text="{Binding NewRewardDescription}" Placeholder="Описание (необязательно)"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <VerticalStackLayout>
+                            <Label Text="Бонус баллов" FontSize="12" TextColor="{StaticResource Gray400}"/>
+                            <Entry Text="{Binding NewBonusPoints}" Keyboard="Numeric"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Бонус опыта" FontSize="12" TextColor="{StaticResource Gray400}"/>
+                            <Entry Text="{Binding NewBonusExperience}" Keyboard="Numeric"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="Условие получения" FontSize="12" TextColor="{StaticResource Gray400}"/>
+                    <Picker ItemsSource="{Binding ConditionOptions}" SelectedIndex="{Binding SelectedConditionType}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <Button Text="Создать награду" Command="{Binding CreateRewardCommand}"
+                            BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                            CornerRadius="10" HeightRequest="40"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Grant Reward Form -->
+            <Border Padding="16" StrokeShape="RoundRectangle 12"
+                    Stroke="{StaticResource VorkaSuccess}" StrokeThickness="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}"
+                    IsVisible="{Binding ShowGrantForm}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Выдать награду" FontSize="16" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <Label Text="Награда" FontSize="12" TextColor="{StaticResource Gray400}"/>
+                    <Picker ItemsSource="{Binding RewardNames}" SelectedIndex="{Binding SelectedRewardIndex}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <Label Text="Сотрудник" FontSize="12" TextColor="{StaticResource Gray400}"/>
+                    <Picker ItemsSource="{Binding MemberNames}" SelectedIndex="{Binding SelectedMemberIndex}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <Button Text="Выдать" Command="{Binding GrantRewardCommand}"
+                            BackgroundColor="{StaticResource VorkaSuccess}" TextColor="White"
+                            CornerRadius="10" HeightRequest="40"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Rewards List -->
+            <Label Text="Доступные награды" FontSize="17" FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+            <CollectionView ItemsSource="{Binding Rewards}">
+                <CollectionView.EmptyView>
+                    <Label Text="Нет настроенных наград" Padding="8" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:LocalReward">
+                        <Border Margin="0,3" Padding="14" StrokeShape="RoundRectangle 12"
+                                Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding Name}" FontSize="15" FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                    <Label Text="{Binding Description}" FontSize="12" TextColor="{StaticResource Gray400}"/>
+                                    <HorizontalStackLayout Spacing="12">
+                                        <Label Text="{Binding BonusPoints, StringFormat='+{0} баллов'}" FontSize="12"
+                                               TextColor="{StaticResource VorkaSuccess}"/>
+                                        <Label Text="{Binding BonusExperience, StringFormat='+{0} XP'}" FontSize="12"
+                                               TextColor="{StaticResource VorkaAccent}"/>
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding ProjectName}" FontSize="11"
+                                       TextColor="{StaticResource VorkaPrimary}" VerticalTextAlignment="Center"/>
+                                <Button Grid.Column="2" Text="X"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RewardViewModel}}, Path=DeleteRewardCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="Transparent" TextColor="{StaticResource VorkaDanger}"
+                                        FontSize="14" Padding="4,0" HeightRequest="30"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Recent Grants -->
+            <Label Text="Последние поощрения" FontSize="17" FontAttributes="Bold" Margin="0,8,0,0"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                   IsVisible="{Binding RecentGrants.Count, Converter={StaticResource IntToBoolConverter}}"/>
+
+            <CollectionView ItemsSource="{Binding RecentGrants}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:LocalUserReward">
+                        <Border Margin="0,2" Padding="10" StrokeShape="RoundRectangle 10"
+                                Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding UserName}" FontSize="14" FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                    <Label Text="{Binding RewardName}" FontSize="12" TextColor="{StaticResource VorkaPrimary}"/>
+                                    <Label Text="{Binding GrantedAt, StringFormat='{0:dd.MM.yyyy HH:mm}'}" FontSize="11"
+                                           TextColor="{StaticResource Gray400}"/>
+                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding PointsGranted, StringFormat='+{0}'}"
+                                       FontSize="16" FontAttributes="Bold" TextColor="{StaticResource VorkaSuccess}"
+                                       VerticalTextAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource VorkaDanger}"
+                   IsVisible="{Binding HasError}" HorizontalTextAlignment="Center"/>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource VorkaPrimary}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,44 @@
+# Docker Compose для быстрого развёртывания Vorka Backend + PostgreSQL
+# Запуск: docker-compose up -d
+
+version: '3.8'
+
+services:
+  # === PostgreSQL Database ===
+  postgres:
+    image: postgres:15-alpine
+    container_name: vorka-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vorka
+      POSTGRES_USER: vorka
+      POSTGRES_PASSWORD: vorka
+    volumes:
+      - vorka-pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vorka"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # === Vorka Backend API ===
+  backend:
+    build: .
+    container_name: vorka-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=vorka;Username=vorka;Password=vorka"
+      Jwt__Secret: "VorkaProductionSecretKey_Change_This_In_Real_Deploy_2026!"
+      Jwt__Issuer: "Vorka"
+      Jwt__Audience: "VorkaApp"
+      ASPNETCORE_ENVIRONMENT: "Production"
+    ports:
+      - "5000:5000"
+
+volumes:
+  vorka-pgdata:

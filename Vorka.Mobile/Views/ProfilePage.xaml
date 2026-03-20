@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             x:Class="Vorka.Mobile.Views.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Title="Профиль"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Avatar + Name (View Mode) -->
+            <Border Padding="24" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}"
+                    IsVisible="{Binding IsEditing, Converter={StaticResource InvertBoolConverter}}">
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <!-- Avatar or Initials -->
+                    <Grid WidthRequest="80" HeightRequest="80" HorizontalOptions="Center">
+                        <Border StrokeShape="RoundRectangle 40"
+                                BackgroundColor="{StaticResource VorkaPrimary}" Stroke="Transparent"
+                                IsVisible="{Binding HasAvatar, Converter={StaticResource InvertBoolConverter}}">
+                            <Label Text="{Binding FullName, Converter={StaticResource NameToInitialsConverter}}"
+                                   TextColor="White" FontSize="28" FontAttributes="Bold"
+                                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+                        </Border>
+                        <Border StrokeShape="RoundRectangle 40" Stroke="Transparent"
+                                IsVisible="{Binding HasAvatar}">
+                            <Image Source="{Binding AvatarSource}" Aspect="AspectFill"
+                                   WidthRequest="80" HeightRequest="80"/>
+                        </Border>
+                    </Grid>
+                    <Label Text="{Binding FullName}" FontSize="22" FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Label Text="{Binding Email}" FontSize="14" HorizontalTextAlignment="Center"
+                           TextColor="{StaticResource Gray400}"/>
+                    <Border Padding="10,4" StrokeShape="RoundRectangle 8"
+                            BackgroundColor="{StaticResource VorkaPrimary}" Stroke="Transparent"
+                            HorizontalOptions="Center">
+                        <Label Text="{Binding Role}" FontSize="13" TextColor="White" FontAttributes="Bold"/>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Edit Mode -->
+            <Border Padding="20" StrokeShape="RoundRectangle 16"
+                    Stroke="{StaticResource VorkaPrimary}" StrokeThickness="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}"
+                    IsVisible="{Binding IsEditing}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Редактирование профиля" FontSize="17" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <!-- Avatar pick -->
+                    <Grid HorizontalOptions="Center">
+                        <Grid WidthRequest="80" HeightRequest="80">
+                            <Border StrokeShape="RoundRectangle 40"
+                                    BackgroundColor="{StaticResource VorkaPrimary}" Stroke="Transparent"
+                                    IsVisible="{Binding HasAvatar, Converter={StaticResource InvertBoolConverter}}">
+                                <Label Text="{Binding FullName, Converter={StaticResource NameToInitialsConverter}}"
+                                       TextColor="White" FontSize="28" FontAttributes="Bold"
+                                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+                            </Border>
+                            <Border StrokeShape="RoundRectangle 40" Stroke="Transparent"
+                                    IsVisible="{Binding HasAvatar}">
+                                <Image Source="{Binding AvatarSource}" Aspect="AspectFill"
+                                       WidthRequest="80" HeightRequest="80"/>
+                            </Border>
+                        </Grid>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding PickAvatarCommand}"/>
+                        </Grid.GestureRecognizers>
+                    </Grid>
+                    <Label Text="Нажмите на аватар, чтобы изменить" FontSize="11"
+                           HorizontalTextAlignment="Center" TextColor="{StaticResource Gray400}"/>
+
+                    <Entry Text="{Binding EditName}" Placeholder="ФИО"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+                    <Entry Text="{Binding Phone}" Placeholder="Телефон" Keyboard="Telephone"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+                    <Entry Text="{Binding Specialization}" Placeholder="Специализация"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+                    <Editor Text="{Binding Description}" Placeholder="О себе" HeightRequest="80" AutoSize="TextChanges"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                            PlaceholderColor="{StaticResource Gray400}"/>
+                    <Entry Text="{Binding WorkSchedule}" Placeholder="График работы (напр. Пн-Пт 9:00-18:00)"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="Сохранить" Command="{Binding SaveProfileCommand}"
+                                BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                                CornerRadius="10" HeightRequest="42"/>
+                        <Button Grid.Column="1" Text="Отмена" Command="{Binding ToggleEditCommand}"
+                                BackgroundColor="{StaticResource Gray400}" TextColor="White"
+                                CornerRadius="10" HeightRequest="42"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Edit Button (View Mode) -->
+            <Button Text="Редактировать профиль" Command="{Binding ToggleEditCommand}"
+                    BackgroundColor="{StaticResource VorkaSecondary}" TextColor="White"
+                    CornerRadius="10" HeightRequest="42"
+                    IsVisible="{Binding IsEditing, Converter={StaticResource InvertBoolConverter}}"/>
+
+            <!-- Stats -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8"
+                  IsVisible="{Binding IsEditing, Converter={StaticResource InvertBoolConverter}}">
+                <Border Padding="12" StrokeShape="RoundRectangle 16"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                        <Label Text="{Binding TasksCount}" FontSize="24" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" TextColor="{StaticResource VorkaPrimary}"/>
+                        <Label Text="Задачи" FontSize="11" HorizontalTextAlignment="Center"
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1" Padding="12" StrokeShape="RoundRectangle 16"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                        <Label Text="{Binding CompletedTasksCount}" FontSize="24" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" TextColor="{StaticResource VorkaSecondary}"/>
+                        <Label Text="Выполнено" FontSize="11" HorizontalTextAlignment="Center"
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="2" Padding="12" StrokeShape="RoundRectangle 16"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                        <Label Text="{Binding ProjectsCount}" FontSize="24" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" TextColor="{StaticResource VorkaAccent}"/>
+                        <Label Text="Проекты" FontSize="11" HorizontalTextAlignment="Center"
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Rating & XP -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12"
+                  IsVisible="{Binding IsEditing, Converter={StaticResource InvertBoolConverter}}">
+                <Border Padding="16" StrokeShape="RoundRectangle 16"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                        <Label Text="{Binding Rating}" FontSize="28" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" TextColor="{StaticResource VorkaSecondary}"/>
+                        <Label Text="Рейтинг" FontSize="12" HorizontalTextAlignment="Center"
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1" Padding="16" StrokeShape="RoundRectangle 16"
+                        Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                        <Label Text="{Binding Experience}" FontSize="28" FontAttributes="Bold"
+                               HorizontalTextAlignment="Center" TextColor="{StaticResource VorkaAccent}"/>
+                        <Label Text="Опыт (XP)" FontSize="12" HorizontalTextAlignment="Center"
+                               TextColor="{StaticResource Gray400}"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Company/Department Info -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}"
+                    IsVisible="{Binding IsEditing, Converter={StaticResource InvertBoolConverter}}">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+                    <VerticalStackLayout>
+                        <Label Text="Компания" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding CompanyName}" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="Отдел" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding DepartmentName}" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="1">
+                        <Label Text="Команда" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding TeamName}" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                        <Label Text="Тариф" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding PlanName}" FontSize="14"
+                               TextColor="{StaticResource VorkaSecondary}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Row="2" Grid.ColumnSpan="2">
+                        <Label Text="Режим подключения" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding ConnectionModeText}" FontSize="14"
+                               TextColor="{StaticResource VorkaPrimary}"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Company Button -->
+            <Button Text="Моя компания" Command="{Binding OpenCompanyCommand}"
+                    BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                    CornerRadius="10" HeightRequest="42"
+                    IsVisible="{Binding IsEditing, Converter={StaticResource InvertBoolConverter}}"/>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource VorkaDanger}"
+                   IsVisible="{Binding HasError}" HorizontalTextAlignment="Center"/>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource VorkaPrimary}"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

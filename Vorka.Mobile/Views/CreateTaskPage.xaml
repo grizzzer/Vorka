@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             x:Class="Vorka.Mobile.Views.CreateTaskPage"
+             x:DataType="vm:CreateTaskViewModel"
+             Title="Новая задача"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="12">
+
+                    <Label Text="Название *" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Entry Text="{Binding Title}" Placeholder="Введите название задачи"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           PlaceholderColor="{StaticResource Gray400}"/>
+
+                    <Label Text="Описание" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Editor Text="{Binding Description}" Placeholder="Подробное описание задачи"
+                            HeightRequest="100"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                            PlaceholderColor="{StaticResource Gray400}"/>
+
+                    <Label Text="Проект" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Picker ItemsSource="{Binding ProjectNames}"
+                            SelectedIndex="{Binding SelectedProjectIndex}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <Label Text="Сложность" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Picker ItemsSource="{Binding DifficultyOptions}"
+                            SelectedIndex="{Binding SelectedDifficulty}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <Label Text="Повторяемость" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Picker ItemsSource="{Binding RecurrenceOptions}"
+                            SelectedIndex="{Binding SelectedRecurrence}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                        <VerticalStackLayout>
+                            <Label Text="Баллы (XP)" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                            <Entry Text="{Binding Points}" Keyboard="Numeric"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Приоритет" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                            <Entry Text="{Binding Priority}" Keyboard="Numeric"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2">
+                            <Label Text="Штраф" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                            <Entry Text="{Binding PenaltyPoints}" Keyboard="Numeric"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                                   TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Label Text="Дедлайн" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <DatePicker Date="{Binding Deadline}"
+                                TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource VorkaDanger}"
+                   IsVisible="{Binding HasError}" HorizontalTextAlignment="Center"/>
+
+            <Button Text="Создать задачу"
+                    Command="{Binding CreateCommand}"
+                    BackgroundColor="{StaticResource VorkaPrimary}"
+                    TextColor="White" FontAttributes="Bold"
+                    HeightRequest="50" CornerRadius="12"/>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource VorkaPrimary}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

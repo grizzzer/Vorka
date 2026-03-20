@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:Vorka.Shared.DTOs;assembly=Vorka.Shared"
+             x:Class="Vorka.Mobile.Views.ProjectsPage"
+             x:DataType="vm:ProjectsViewModel"
+             Title="Проекты"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <Grid RowDefinitions="*,Auto">
+        <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadProjectsCommand}">
+            <CollectionView ItemsSource="{Binding Projects}">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="8" Padding="32">
+                        <Label Text="Нет проектов" FontSize="18" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray400}}"
+                               HorizontalTextAlignment="Center"/>
+                        <Label Text="Создайте проект для организации задач"
+                               FontSize="13" TextColor="{StaticResource Gray400}"
+                               HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="dto:ProjectDto">
+                        <Border Margin="12,6" Padding="16" StrokeShape="RoundRectangle 16"
+                                Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                    <Label Text="{Binding Status}" FontSize="12" VerticalTextAlignment="Center"
+                                           TextColor="{StaticResource VorkaPrimary}"/>
+                                </HorizontalStackLayout>
+
+                                <Label Text="{Binding Description}" FontSize="13" MaxLines="2"
+                                       TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}"/>
+
+                                <ProgressBar Progress="{Binding ProgressPercent, Converter={StaticResource IntToDoubleConverter}}"
+                                             ProgressColor="{StaticResource VorkaSecondary}"/>
+
+                                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                                    <VerticalStackLayout>
+                                        <Label Text="Прогресс" FontSize="10" TextColor="{StaticResource Gray400}"/>
+                                        <Label Text="{Binding ProgressPercent, StringFormat='{0}%'}" FontSize="14" FontAttributes="Bold"
+                                               TextColor="{StaticResource VorkaSecondary}"/>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label Text="Задачи" FontSize="10" TextColor="{StaticResource Gray400}"/>
+                                        <Label Text="{Binding TasksCount}" FontSize="14" FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2">
+                                        <Label Text="Выполнено" FontSize="10" TextColor="{StaticResource Gray400}"/>
+                                        <Label Text="{Binding CompletedTasksCount}" FontSize="14" FontAttributes="Bold"
+                                               TextColor="{StaticResource VorkaSuccess}"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+
+                                <Label Text="{Binding Deadline, StringFormat='Дедлайн: {0:dd.MM.yyyy}'}"
+                                       FontSize="12" TextColor="{StaticResource Gray400}"/>
+                            </VerticalStackLayout>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ProjectsViewModel}}, Path=NavigateToProjectDetailCommand}"
+                                    CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- FAB Create Project (visible for Manager+) -->
+        <Button Grid.Row="1"
+                Text="+"
+                Command="{Binding NavigateToCreateProjectCommand}"
+                IsVisible="{Binding CanCreateProjects}"
+                FontSize="24"
+                WidthRequest="60" HeightRequest="60"
+                CornerRadius="30"
+                BackgroundColor="{StaticResource VorkaSecondary}"
+                TextColor="White"
+                HorizontalOptions="End"
+                Margin="0,0,20,20">
+            <Button.Shadow>
+                <Shadow Brush="{StaticResource Gray500Brush}" Offset="2,4" Radius="8" Opacity="0.3"/>
+            </Button.Shadow>
+        </Button>
+    </Grid>
+</ContentPage>

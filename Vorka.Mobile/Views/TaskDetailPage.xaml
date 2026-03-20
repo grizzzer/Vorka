@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             x:Class="Vorka.Mobile.Views.TaskDetailPage"
+             x:DataType="vm:TaskDetailViewModel"
+             Title="{Binding Title}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Header Card -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{Binding Title}" FontSize="22" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Label Text="{Binding Description}" FontSize="14"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}"
+                           IsVisible="{Binding Description, Converter={StaticResource StringToBoolConverter}}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Info Grid -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+
+                    <VerticalStackLayout Grid.Row="0" Grid.Column="0">
+                        <Label Text="Статус" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding StatusText}" FontSize="14" FontAttributes="Bold"
+                               TextColor="{StaticResource VorkaPrimary}"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                        <Label Text="Сложность" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding DifficultyText}" FontSize="14" FontAttributes="Bold"
+                               TextColor="{StaticResource VorkaAccent}"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                        <Label Text="Баллы" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding Points, StringFormat='{0} XP'}" FontSize="14" FontAttributes="Bold"
+                               TextColor="{StaticResource VorkaSecondary}"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                        <Label Text="Дедлайн" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding Deadline}" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="2" Grid.Column="0">
+                        <Label Text="Проект" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding ProjectName}" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="2" Grid.Column="1">
+                        <Label Text="Команда" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding TeamName}" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2">
+                        <Label Text="Исполнитель" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding AssignedTo}" FontSize="14"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Progress -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Прогресс" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <ProgressBar Progress="{Binding ProgressPercent, Converter={StaticResource IntToDoubleConverter}}"
+                                 ProgressColor="{StaticResource VorkaSecondary}"/>
+                    <Label Text="{Binding ProgressPercent, StringFormat='{0}%'}" FontSize="14" FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Slider Minimum="0" Maximum="100"
+                            Value="{Binding ProgressPercent}"
+                            ThumbColor="{StaticResource VorkaPrimary}"
+                            MinimumTrackColor="{StaticResource VorkaPrimary}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Timer -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Label Text="Таймер задачи" FontSize="13" TextColor="{StaticResource Gray400}" HorizontalTextAlignment="Center"/>
+                    <Label Text="{Binding TimerText}" FontSize="36" FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Button Text="{Binding IsTimerRunning, Converter={StaticResource BoolToTimerTextConverter}}"
+                            Command="{Binding ToggleTimerCommand}"
+                            BackgroundColor="{Binding IsTimerRunning, Converter={StaticResource BoolToTimerColorConverter}}"
+                            TextColor="White"
+                            CornerRadius="12"
+                            HeightRequest="44"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Status Actions -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Изменить статус" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <FlexLayout Wrap="Wrap" JustifyContent="Start" AlignItems="Start">
+                        <Button Text="В работу" Command="{Binding UpdateStatusCommand}" CommandParameter="InProgress"
+                                BackgroundColor="{StaticResource StatusInProgress}" TextColor="White"
+                                FontSize="12" CornerRadius="8" Margin="2" HeightRequest="36" Padding="12,0"/>
+                        <Button Text="На проверку" Command="{Binding UpdateStatusCommand}" CommandParameter="UnderReview"
+                                BackgroundColor="{StaticResource StatusReview}" TextColor="White"
+                                FontSize="12" CornerRadius="8" Margin="2" HeightRequest="36" Padding="12,0"/>
+                        <Button Text="Завершить" Command="{Binding UpdateStatusCommand}" CommandParameter="Completed"
+                                BackgroundColor="{StaticResource StatusCompleted}" TextColor="White"
+                                FontSize="12" CornerRadius="8" Margin="2" HeightRequest="36" Padding="12,0"/>
+                        <Button Text="Пауза" Command="{Binding UpdateStatusCommand}" CommandParameter="Paused"
+                                BackgroundColor="{StaticResource StatusPaused}" TextColor="White"
+                                FontSize="12" CornerRadius="8" Margin="2" HeightRequest="36" Padding="12,0"/>
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource VorkaPrimary}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

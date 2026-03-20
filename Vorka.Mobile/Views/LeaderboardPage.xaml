@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             xmlns:dto="clr-namespace:Vorka.Shared.DTOs;assembly=Vorka.Shared"
+             x:Class="Vorka.Mobile.Views.LeaderboardPage"
+             x:DataType="vm:LeaderboardViewModel"
+             Title="Рейтинг"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadLeaderboardCommand}">
+        <CollectionView ItemsSource="{Binding Entries}">
+            <CollectionView.Header>
+                <VerticalStackLayout Padding="16" Spacing="4">
+                    <Label Text="Таблица лидеров" FontSize="24" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Label Text="Рейтинг обновляется автоматически" FontSize="13"
+                           TextColor="{StaticResource Gray400}"/>
+                </VerticalStackLayout>
+            </CollectionView.Header>
+
+            <CollectionView.EmptyView>
+                <Label Text="Нет данных" Padding="32" HorizontalTextAlignment="Center"
+                       TextColor="{StaticResource Gray400}"/>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="dto:LeaderboardEntryDto">
+                    <Border Margin="12,4" Padding="14" StrokeShape="RoundRectangle 12"
+                            Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                        <Grid ColumnDefinitions="50,*,Auto" ColumnSpacing="12">
+
+                            <!-- Position -->
+                            <Border WidthRequest="40" HeightRequest="40" StrokeShape="RoundRectangle 20"
+                                    BackgroundColor="{StaticResource VorkaPrimary}" Stroke="Transparent"
+                                    HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="{Binding Position}" TextColor="White" FontAttributes="Bold"
+                                       FontSize="16" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"/>
+                            </Border>
+
+                            <!-- Name + Stats -->
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Text="{Binding FullName}" FontSize="16" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                                <HorizontalStackLayout Spacing="12">
+                                    <Label Text="{Binding CompletedTasks, StringFormat='Задач: {0}'}"
+                                           FontSize="12" TextColor="{StaticResource Gray400}"/>
+                                    <Label Text="{Binding Experience, StringFormat='XP: {0}'}"
+                                           FontSize="12" TextColor="{StaticResource VorkaAccent}"/>
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+
+                            <!-- Rating -->
+                            <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" HorizontalOptions="End">
+                                <Label Text="{Binding Rating}" FontSize="22" FontAttributes="Bold"
+                                       TextColor="{StaticResource VorkaSecondary}" HorizontalTextAlignment="End"/>
+                                <Label Text="очков" FontSize="10" TextColor="{StaticResource Gray400}"
+                                       HorizontalTextAlignment="End"/>
+                            </VerticalStackLayout>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

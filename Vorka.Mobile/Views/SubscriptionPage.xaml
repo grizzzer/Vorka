@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             x:Class="Vorka.Mobile.Views.SubscriptionPage"
+             x:DataType="vm:SubscriptionViewModel"
+             Title="Тарифный план"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Current Plan -->
+            <Border Padding="20" StrokeShape="RoundRectangle 16"
+                    Stroke="{StaticResource VorkaPrimary}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                    <Label Text="Текущий тариф" FontSize="13" TextColor="{StaticResource Gray400}" HorizontalTextAlignment="Center"/>
+                    <Label Text="{Binding CurrentPlanName}" FontSize="22" FontAttributes="Bold"
+                           TextColor="{StaticResource VorkaPrimary}" HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Free Plan -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Начальный" FontSize="20" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Label Text="Бесплатно" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource VorkaSecondary}"/>
+                    <Label Text="До 5 сотрудников в компании" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Базовое управление задачами" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Локальное хранение данных" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Ограничение файлов: 50 МБ" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Button Text="Выбрать" Command="{Binding SelectPlanCommand}" CommandParameter="0"
+                            BackgroundColor="{StaticResource VorkaSecondary}" TextColor="White"
+                            CornerRadius="10" HeightRequest="42" IsEnabled="{Binding IsFree, Converter={StaticResource InvertBoolConverter}}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Professional Plan -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{StaticResource VorkaPrimary}"
+                    StrokeThickness="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="Профессиональный" FontSize="20" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                        <Border Padding="6,2" StrokeShape="RoundRectangle 8"
+                                BackgroundColor="{StaticResource VorkaPrimary}" Stroke="Transparent">
+                            <Label Text="Популярный" FontSize="10" TextColor="White" FontAttributes="Bold"/>
+                        </Border>
+                    </HorizontalStackLayout>
+                    <Label FontSize="16" FontAttributes="Bold" TextColor="{StaticResource VorkaPrimary}">
+                        <Label.Text>~250 руб/сотрудник в месяц</Label.Text>
+                    </Label>
+                    <Label Text="От 5 сотрудников" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Аналитика и отчёты" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Расширенное хранилище: 5 ГБ" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Интеграция с Git" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="AI-помощник для задач" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Служба поддержки" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Шаблоны бизнес-процессов" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Гостевой доступ для подрядчиков" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Button Text="Выбрать" Command="{Binding SelectPlanCommand}" CommandParameter="1"
+                            BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                            CornerRadius="10" HeightRequest="42" IsEnabled="{Binding IsProfessional, Converter={StaticResource InvertBoolConverter}}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Enterprise Plan -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{StaticResource VorkaAccent}"
+                    StrokeThickness="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Корпоративный" FontSize="20" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Label Text="По договорённости" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource VorkaAccent}"/>
+                    <Label Text="Всё из Профессионального +" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Безлимитное хранилище" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Личный администратор поддержки" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Повышенный уровень безопасности" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Предсказание сроков на основе аналитики" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Кастомизация под компанию" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Архив/Wiki с историей компании" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Цифровые награды и ачивки" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Интеграция с 1С и свободное API" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Button Text="Связаться с нами" Command="{Binding SelectPlanCommand}" CommandParameter="2"
+                            BackgroundColor="{StaticResource VorkaAccent}" TextColor="White"
+                            CornerRadius="10" HeightRequest="42" IsEnabled="{Binding IsEnterprise, Converter={StaticResource InvertBoolConverter}}"/>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

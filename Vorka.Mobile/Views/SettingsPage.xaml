@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Vorka.Mobile.ViewModels"
+             x:Class="Vorka.Mobile.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Настройки"
+             BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray900}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <!-- Role & Plan Info -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                    <VerticalStackLayout>
+                        <Label Text="Ваша роль" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding RoleName}" FontSize="15" FontAttributes="Bold"
+                               TextColor="{StaticResource VorkaPrimary}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="Тарифный план" FontSize="11" TextColor="{StaticResource Gray400}"/>
+                        <Label Text="{Binding PlanName}" FontSize="15" FontAttributes="Bold"
+                               TextColor="{StaticResource VorkaSecondary}"/>
+                    </VerticalStackLayout>
+                    <Button Grid.Row="1" Grid.ColumnSpan="2" Text="Управление подпиской"
+                            Command="{Binding OpenSubscriptionCommand}"
+                            BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                            FontSize="13" CornerRadius="10" HeightRequest="38"/>
+                </Grid>
+            </Border>
+
+            <!-- Theme -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Тема оформления" FontSize="15" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Picker ItemsSource="{Binding ThemeOptions}"
+                            SelectedIndex="{Binding SelectedTheme}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Connection Mode -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Режим подключения" FontSize="15" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Picker ItemsSource="{Binding ConnectionOptions}"
+                            SelectedIndex="{Binding SelectedConnectionMode}"
+                            TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Label FontSize="12" TextColor="{StaticResource Gray400}"
+                           Text="При смене режима ваши локальные данные сохраняются"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Server URL -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="URL сервера" FontSize="15" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Entry Text="{Binding ServerUrl}" Keyboard="Url"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource Gray50}, Dark={StaticResource Gray700}}"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"
+                           PlaceholderColor="{StaticResource Gray400}"
+                           Placeholder="http://192.168.1.100:5000"/>
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="Сохранить" Command="{Binding SaveServerUrlCommand}"
+                                BackgroundColor="{StaticResource VorkaPrimary}" TextColor="White"
+                                FontSize="13" CornerRadius="8" HeightRequest="36" Padding="16,0"/>
+                        <Button Text="Проверить" Command="{Binding CheckServerCommand}"
+                                BackgroundColor="{StaticResource VorkaSecondary}" TextColor="White"
+                                FontSize="13" CornerRadius="8" HeightRequest="36" Padding="16,0"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- About -->
+            <Border Padding="16" StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray700}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource Gray800}}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="О приложении" FontSize="15" FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource White}}"/>
+                    <Label Text="Vorka v1.0" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Команда: Маги, не отвечающие за последствия" FontSize="13"
+                           TextColor="{StaticResource Gray400}"/>
+                    <Label Text="Лицензия: MIT" FontSize="13" TextColor="{StaticResource Gray400}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Logout -->
+            <Button Text="Выйти из аккаунта"
+                    Command="{Binding LogoutCommand}"
+                    BackgroundColor="{StaticResource VorkaDanger}"
+                    TextColor="White" CornerRadius="12" HeightRequest="50" Margin="0,8"/>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               Color="{StaticResource VorkaPrimary}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
